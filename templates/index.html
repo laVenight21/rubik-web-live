@@ -3,95 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1020">
-  <title>CubeLab — Rubik Solver</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta name="theme-color" content="#f1ede4">
+  <title>CubeLab — Penyelesai Rubik 3×3</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
-    #video { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; transform:none; }
-    #view { width:100%; aspect-ratio:16/9; object-fit:contain; background:#070b15; border-radius:16px; display:block; }
+    :root {
+      --kertas:#f1ede4; --tinta:#191919; --abu:#5f5b52;
+      --putih:#fff; --kuning:#ffd500; --biru:#0051ba; --merah:#c41e3a; --hijau:#009e60; --oranye:#ff6a13;
+    }
+    * { box-sizing:border-box; }
+    [hidden] { display:none !important; }
+    body { margin:0; background:var(--kertas); color:var(--tinta); font:16px/1.55 Archivo, "Segoe UI", Arial, sans-serif; }
+    .wrap { max-width:1120px; margin:0 auto; padding:0 20px 28px; }
+
+    header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:18px 0; border-bottom:2px solid var(--tinta); }
+    .logo { display:flex; align-items:center; gap:10px; font-weight:800; font-size:20px; }
+    .logo i { display:grid; grid-template-columns:repeat(3,8px); grid-auto-rows:8px; gap:2px; padding:2px; background:var(--tinta); }
+    .logo b { background:var(--putih); }
+    .logo b:nth-child(1), .logo b:nth-child(8) { background:var(--merah); }
+    .logo b:nth-child(3), .logo b:nth-child(4) { background:var(--biru); }
+    .logo b:nth-child(5) { background:var(--kuning); }
+    .logo b:nth-child(6) { background:var(--hijau); }
+    .logo b:nth-child(9) { background:var(--oranye); }
+    header span { color:var(--abu); font-size:14px; }
+
+    h1 { margin:30px 0 6px; font-size:clamp(28px,4.4vw,44px); line-height:1.1; font-weight:800; }
+    .lead { margin:0 0 24px; max-width:560px; color:var(--abu); }
+
+    main { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:28px; align-items:start; }
+    .layar { position:relative; aspect-ratio:16/9; background:var(--tinta); border:2px solid var(--tinta); box-shadow:8px 8px 0 var(--tinta); }
+    #video { position:absolute; width:1px; height:1px; opacity:0; pointer-events:none; }
+    #view { display:block; width:100%; height:100%; object-fit:contain; }
+    #empty-state { height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:16px; text-align:center; color:#d9d5cb; }
+    .contoh { display:grid; grid-template-columns:repeat(3,clamp(24px,5vw,48px)); grid-auto-rows:clamp(24px,5vw,48px); gap:5px; }
+    .contoh b { border-radius:4px; background:var(--putih); }
+
+    .tombol { display:flex; flex-wrap:wrap; gap:12px; margin-top:24px; }
+    button { font:600 16px Archivo, "Segoe UI", Arial, sans-serif; padding:11px 20px; border:2px solid var(--tinta); background:var(--putih); color:var(--tinta); box-shadow:3px 3px 0 var(--tinta); cursor:pointer; }
+    button:active { transform:translate(3px,3px); box-shadow:none; }
+    button:focus-visible { outline:3px solid var(--biru); outline-offset:3px; }
+    button:disabled { opacity:.5; cursor:wait; }
+    #btn-start { background:var(--kuning); }
+    #btn-y { background:var(--hijau); color:#fff; }
+    #btn-q { background:var(--merah); color:#fff; }
+    kbd { margin-left:8px; padding:0 6px; border:1px solid currentColor; font:13px ui-monospace, Consolas, monospace; }
+    #status { min-height:25px; margin:14px 0 0; font-size:14px; color:var(--abu); }
+
+    aside h2 { margin:0 0 4px; font-size:18px; }
+    aside > p { margin:0 0 10px; font-size:14px; color:var(--abu); }
+    ol { list-style:none; margin:0; padding:0; counter-reset:n; border-top:2px solid var(--tinta); }
+    li { counter-increment:n; display:flex; align-items:center; gap:12px; padding:10px 0; border-bottom:1px solid #c9c3b5; }
+    li::before { content:counter(n); width:14px; font-weight:800; }
+    li i { flex:none; width:26px; height:26px; border:2px solid var(--tinta); border-radius:4px; background:var(--c); }
+    li div { font-size:14px; line-height:1.35; }
+    li small { display:block; color:var(--abu); font-size:13px; }
+    .tips { margin-top:18px; padding:12px 14px; background:var(--putih); border:2px solid var(--tinta); font-size:14px; }
+
+    footer { margin-top:36px; padding-top:14px; border-top:2px solid var(--tinta); font-size:13px; color:var(--abu); }
+
+    @media (max-width:860px) { main { grid-template-columns:minmax(0,1fr); } .layar { box-shadow:5px 5px 0 var(--tinta); } }
   </style>
 </head>
 <body>
-<main class="app-shell">
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="CubeLab beranda">
-      <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
-      <span>CUBE<span class="brand-accent">LAB</span></span>
-    </a>
-    <span class="top-tag"><i></i> RUBIK ASSISTANT</span>
+<div class="wrap">
+  <header>
+    <div class="logo"><i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></i>CubeLab</div>
+    <span>Rubik 3×3</span>
   </header>
 
-  <section class="intro">
-    <div class="eyebrow">SCAN · ANALYZE · SOLVE</div>
-    <h1>Taklukkan kubusmu<span>.</span></h1>
-    <p>Arahkan kamera ke Rubik dan ikuti panduan langkah demi langkah untuk menyelesaikannya.</p>
-  </section>
+  <h1>Rubik acak? Tunjukin ke kamera.</h1>
+  <p class="lead">Pindai keenam sisinya satu per satu, lalu ikuti panah di layar sampai kubusnya beres.</p>
 
-  <section class="solver-card" aria-label="Area solver">
-    <div class="panel-heading">
-      <div>
-        <div class="section-kicker">LIVE WORKSPACE</div>
-        <h2>Area pemindaian</h2>
-      </div>
-      <span class="live-pill"><i></i> LIVE VIEW</span>
-    </div>
-
-    <video id="video" autoplay playsinline muted></video>
-    <canvas id="canvas" width="640" height="360" hidden></canvas>
-    <div class="view-frame">
-      <img id="view" alt="Tampilan solver Rubik" hidden>
-      <div class="empty-state" id="empty-state">
-        <div class="cube-art" aria-hidden="true">
-          <div class="cube-face face-top"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
-          <div class="cube-face face-left"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
-          <div class="cube-face face-right"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <main>
+    <section aria-label="Kamera dan kontrol">
+      <video id="video" autoplay playsinline muted></video>
+      <canvas id="canvas" width="640" height="360" hidden></canvas>
+      <div class="layar">
+        <img id="view" alt="Tampilan kamera dari solver" hidden>
+        <div id="empty-state">
+          <div class="contoh" aria-hidden="true">
+            <b style="background:var(--merah)"></b><b></b><b style="background:var(--biru)"></b>
+            <b style="background:var(--kuning)"></b><b style="background:var(--hijau)"></b><b style="background:var(--oranye)"></b>
+            <b></b><b style="background:var(--merah)"></b><b style="background:var(--kuning)"></b>
+          </div>
+          <span>Kamera belum aktif</span>
         </div>
-        <strong>Siap untuk memulai?</strong>
-        <span>Tekan tombol mulai untuk mengaktifkan kamera dan solver.</span>
       </div>
-    </div>
 
-    <div class="control-row">
-      <div class="control-copy">
-        <span class="control-label">KONTROL SOLVER</span>
-        <span class="control-hint">Gunakan tombol sesuai instruksi di layar.</span>
+      <div class="tombol">
+        <button id="btn-start">Mulai pemindaian</button>
+        <button id="btn-y" hidden>Sudah benar <kbd>Y</kbd></button>
+        <button id="btn-n" hidden>Ulangi <kbd>N</kbd></button>
+        <button id="btn-q" hidden>Berhenti <kbd>Q</kbd></button>
       </div>
-      <div class="buttons">
-        <button id="btn-start" class="btn-primary"><span class="play-icon">▶</span> Mulai pemindaian</button>
-        <button id="btn-y" class="btn-yes" hidden>Ya <kbd>Y</kbd></button>
-        <button id="btn-n" class="btn-no" hidden>Tidak <kbd>N</kbd></button>
-        <button id="btn-q" class="btn-stop" hidden>Berhenti <kbd>Q</kbd></button>
-      </div>
-    </div>
-    <div class="status-line"><span class="status-dot"></span><p id="status" aria-live="polite">Menunggu kamera diaktifkan.</p></div>
-  </section>
+      <p id="status" aria-live="polite">Klik tombol di atas, lalu izinkan akses kamera.</p>
+    </section>
 
-  <section class="info-grid">
-    <article class="info-card">
-      <span class="info-number">01</span>
-      <div><h3>Pindai sisi Rubik</h3><p>Ikuti arahan solver saat kamera membaca warna setiap sisi.</p></div>
-    </article>
-    <article class="info-card">
-      <span class="info-number">02</span>
-      <div><h3>Ikuti instruksi</h3><p>Perhatikan garis, panah, dan konfirmasi yang muncul di layar.</p></div>
-    </article>
-    <article class="info-card">
-      <span class="info-number">03</span>
-      <div><h3>Selesaikan kubus</h3><p>Lakukan gerakan sesuai urutan sampai proses selesai.</p></div>
-    </article>
-  </section>
+    <aside>
+      <h2>Urutan pindai</h2>
+      <p>Warna yang disebut adalah warna stiker tengah.</p>
+      <ol>
+        <li><i style="--c:var(--putih)"></i><div>Sisi putih<small>hijau di atas</small></div></li>
+        <li><i style="--c:var(--kuning)"></i><div>Sisi kuning<small>biru di atas</small></div></li>
+        <li><i style="--c:var(--biru)"></i><div>Sisi biru<small>putih di atas</small></div></li>
+        <li><i style="--c:var(--merah)"></i><div>Sisi merah<small>putih di atas</small></div></li>
+        <li><i style="--c:var(--hijau)"></i><div>Sisi hijau<small>putih di atas</small></div></li>
+        <li><i style="--c:var(--oranye)"></i><div>Sisi oranye<small>putih di atas</small></div></li>
+      </ol>
+      <div class="tips">Pakai lampu yang terang dan jangan sampai jari menutupi stiker.</div>
+    </aside>
+  </main>
 
-  <footer><span> CUBELAB <span class="footer-dot">•</span> RUBIK SOLVER</span><span>Eksperimen. Pelajari. Selesaikan.</span></footer>
-</main>
+  <footer>Project KSM Computer Vision, Fakultas Ilmu Komputer UPN “Veteran” Jakarta</footer>
+</div>
 <script src="{{ url_for('static', filename='app.js') }}"></script>
 <script>
   const solverView = document.getElementById('view');
   const emptyState = document.getElementById('empty-state');
-  const observer = new MutationObserver(() => {
-    emptyState.hidden = !solverView.hidden;
-  });
-  observer.observe(solverView, { attributes: true, attributeFilter: ['hidden'] });
-  emptyState.hidden = !solverView.hidden;
+  new MutationObserver(() => { emptyState.hidden = !solverView.hidden; })
+    .observe(solverView, { attributes: true, attributeFilter: ['hidden'] });
 </script>
 </body>
 </html>
