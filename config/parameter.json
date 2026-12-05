@@ -1,0 +1,88 @@
+{
+  "keterangan": "Parameter deteksi (pengganti file bobot model, karena memakai pengolahan citra klasik). Skala hue OpenCV 0-180.",
+  "ukuran_frame": [
+    640,
+    360
+  ],
+  "hsv": {
+    "white": [
+      [
+        0,
+        0,
+        150
+      ],
+      [
+        180,
+        60,
+        255
+      ]
+    ],
+    "yellow": [
+      [
+        20,
+        100,
+        100
+      ],
+      [
+        40,
+        255,
+        255
+      ]
+    ],
+    "blue": [
+      [
+        105,
+        100,
+        100
+      ],
+      [
+        135,
+        255,
+        255
+      ]
+    ],
+    "red": [
+      [
+        160,
+        75,
+        75
+      ],
+      [
+        184,
+        255,
+        255
+      ]
+    ],
+    "green": [
+      [
+        55,
+        80,
+        80
+      ],
+      [
+        85,
+        255,
+        255
+      ]
+    ],
+    "orange": [
+      [
+        5,
+        75,
+        75
+      ],
+      [
+        15,
+        255,
+        255
+      ]
+    ]
+  },
+  "grid": {
+    "sisi_stiker_min_px": 7,
+    "min_sel": 6,
+    "galat_grid_maks": 0.36,
+    "offset_pusat_maks": 0.44
+  },
+  "luas_stiker_min_relatif": 0.08
+}
